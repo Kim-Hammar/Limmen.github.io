@@ -11,6 +11,9 @@ title: Academic services
 [Technical program committee member] AAAI Conference on Artificial Intelligence 2027.
 [Conference page](https://aaai.org/conference/aaai/aaai-27/).
 
+[Reviewer] IEEE/IFIP Network Operations and Management Symposium (NOMS) 2027.
+[Conference page](https://noms2027.ieee-noms.org/).
+
 ### 2026
 
 [Associate editor] IEEE Transactions on Network and Service Management.
