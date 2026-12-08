@@ -5,6 +5,9 @@ title: Academic services
 
 ### 2027
 
+[Associate editor] IEEE Transactions on Network and Service Management.
+[Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
+
 [Technical program committee member] Conference on Machine Learning and Systems (MLSys) 2027.
 [Conference page](https://mlsys.org/).
 
