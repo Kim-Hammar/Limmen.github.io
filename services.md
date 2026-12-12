@@ -8,6 +8,9 @@ title: Academic services
 [Associate editor] IEEE Transactions on Network and Service Management.
 [Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
 
+[Reviewer] IEEE Transactions on Network and Service Management (TNSM).
+[Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
+
 [Technical program committee member] Conference on Machine Learning and Systems (MLSys) 2027.
 [Conference page](https://mlsys.org/).
 
@@ -20,6 +23,9 @@ title: Academic services
 ### 2026
 
 [Associate editor] IEEE Transactions on Network and Service Management.
+[Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
+
+[Reviewer] IEEE Transactions on Network and Service Management (TNSM).
 [Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
 
 [Session chair] GameSec 2026, International Conference on Game Theory and AI for Security.
