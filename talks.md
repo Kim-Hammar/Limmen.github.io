@@ -5,6 +5,10 @@ title: Talks
 
 ### 2026
 
+[CDC] Optimal Stopping of Self-Refining Foundation Models; 65th IEEE Conference on Decision and Control (CDC 2026), Honolulu, Hawaii, USA, December 15-18, 2026.
+[Slides (online)](https://www.slideshare.net/slideshow/optimal-stopping-of-self-refining-foundation-models/289602554),
+[slides (PDF)](/assets/slides/2026/cdc.pdf).
+
 [GameSec] Game-theoretic Planning with Foundation Models; 17th Conference on Game Theory and AI for Security (GameSec-26) (GameSec 2026), Ann Arbor, Michigan, USA, October 27, 2026.
 [Slides (online)](https://speakerdeck.com/kim_hammar/kim-hammar-slides),
 [slides (PDF)](/assets/slides/2026/gamesec26.pdf),
