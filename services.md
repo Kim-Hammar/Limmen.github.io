@@ -11,6 +11,9 @@ title: Academic services
 [Reviewer] IEEE Transactions on Network and Service Management (TNSM).
 [Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=4275028).
 
+[Reviewer] IEEE Transactions on Automatic Control (TAC).
+[Journal page](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=9).
+
 [Technical program committee member] Conference on Machine Learning and Systems (MLSys) 2027.
 [Conference page](https://mlsys.org/).
 
