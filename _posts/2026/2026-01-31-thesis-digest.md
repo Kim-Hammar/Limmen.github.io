@@ -60,13 +60,15 @@ Before presenting our framework, we start by formulating incident response as a 
 Mathematically, the response problem can be stated as
 
 $$
-\sup_{\pi_{D} \in \Pi_{D}}\inf_{\pi_{A} \in \Pi_{A}} \text{ } \mathbb{E}_{\pi_{D}, \pi_{A}}[J(\pi_{D}, \pi_{A}) \mid \mathbf{b}_1], \\
-\text{subject to }\text{ } s_1 \sim \mathbf{b}_1, \\
-s_{t+1} \sim f(\cdot \mid s_{t}, a_t^{(D)}, a_t^{(A)}), \text{ } \forall t \geq 1,\\
-o_t \sim z(\cdot \mid s_t), \text{ } \forall t \geq 2,\\
-\mathbf{b}_{t+1} = B(\mathbf{b}_{t}, a_t^{(D)}, o_{t+1},\pi_{A}), \text{ } \forall t \geq 1, \\
-a_t^{(D)} \sim \pi_{D}(\cdot \mid \mathbf{b}_t),  \text{ } \forall t \geq 1, \\
-a_t^{(A)} \sim \pi_{A}(\cdot \mid \mathbf{b}_t, s_t), \text{ } \forall t \geq 1,
+\begin{aligned}
+\sup_{\pi_{D} \in \Pi_{D}}\inf_{\pi_{A} \in \Pi_{A}} \quad & \mathbb{E}_{\pi_{D}, \pi_{A}}[J(\pi_{D}, \pi_{A}) \mid \mathbf{b}_1], \\
+\text{subject to} \quad & s_1 \sim \mathbf{b}_1, \\
+& s_{t+1} \sim f(\cdot \mid s_{t}, a_t^{(D)}, a_t^{(A)}), \text{ } \forall t \geq 1,\\
+& o_t \sim z(\cdot \mid s_t), \text{ } \forall t \geq 2,\\
+& \mathbf{b}_{t+1} = B(\mathbf{b}_{t}, a_t^{(D)}, o_{t+1},\pi_{A}), \text{ } \forall t \geq 1, \\
+& a_t^{(D)} \sim \pi_{D}(\cdot \mid \mathbf{b}_t),  \text{ } \forall t \geq 1, \\
+& a_t^{(A)} \sim \pi_{A}(\cdot \mid \mathbf{b}_t, s_t), \text{ } \forall t \geq 1,
+\end{aligned}
 $$
 
 where $$s_t$$ is the game state at time $$t$$, which is hidden from the defender; $$o_t$$ is the observation; $$a^{k}_t$$ is the action of player $$k$$; $$\pi_{k}$$ is the strategy of player $$k$$; $$\mathbf{b}_t$$ is the defender's belief state, i.e., a probability distribution over game states; $$B$$ is a belief estimator; $$z$$ is the observation function; $$f$$ is the transition function; and $$J$$ is an objective functional that the defender tries to maximize and the attacker tries to minimize.

@@ -217,7 +217,8 @@ $$
 , we obtain:
 
 $$
-\phi_Z(z) = [I - \mathcal{P}z]^{-1} =
+\begin{aligned}
+\phi_Z(z) & = [I - \mathcal{P}z]^{-1} =
 \left(
 \begin{bmatrix}
 -0.2z & 0.2z\\
@@ -228,8 +229,8 @@ $$
 \begin{bmatrix}
 \frac{1-0.7z}{1-1.5z + 0.5z^2} & \frac{0.2z}{1-1.5z+0.5z^2}\\
 \frac{0.3z}{1-1.5z + 0.5z^2} & \frac{1-0.8z}{1-1.5z+0.5z^2}
-\end{bmatrix}\\
-=\frac{1}{1-1.5z + 0.5z^2}
+\end{bmatrix} \\
+& =\frac{1}{1-1.5z + 0.5z^2}
 \begin{bmatrix}
 1-0.7z & 0.2z\\
 0.3z & 1-0.8z
@@ -238,6 +239,7 @@ $$
 1-0.7z & 0.2z\\
 0.3z & 1-0.8z
 \end{bmatrix}
+\end{aligned}
 $$
 
 

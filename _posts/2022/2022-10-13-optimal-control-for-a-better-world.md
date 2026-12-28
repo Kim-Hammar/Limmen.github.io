@@ -48,13 +48,14 @@ The first state equation states that the atmospheric concentration of $$CO_2$$ (
 The system model includes five free parameters: $$\alpha, \beta, \gamma, \delta, \epsilon$$. We estimate these parameters based on historical climate data (see the figure above). Specifically, we use Bayesian optimization [6] to find model parameters that minimize the difference between the model's predictions and historical climate data from the years $$1960-2015$$. Formally, we minimize the optimization criterion:
 
 $$
-\min_{\alpha, \beta, \gamma, \delta, \epsilon} \int_{t_i}^{t_f}||x(t) - x_{real}(t)||dt \\
-\quad \quad \text{subject to }\\
-t_f=2015\\
-t_i =1960\\
-x(1960)=x_{real}(1960)\\
-\dot{x}(t)=f(x(t), u(t)) \quad  t\in [t_i,t_f]\\
-u(t) = u_{real}(t) \quad t \in [t_i,t_f]
+\begin{aligned}
+\min_{\alpha, \beta, \gamma, \delta, \epsilon} \quad & \int_{t_i}^{t_f}||x(t) - x_{real}(t)||dt \\
+\text{subject to} \quad & t_f=2015 \\
+& t_i =1960 \\
+& x(1960)=x_{real}(1960) \\
+& \dot{x}(t)=f(x(t), u(t)) \quad  t\in [t_i,t_f] \\
+& u(t) = u_{real}(t) \quad t \in [t_i,t_f]
+\end{aligned}
 $$
 
 where $$x(t)$$ is the predicted values of $$CO_2$$ concentration and temperature increase when $$u_{real}(t), t \in [t_i,t_f]$$ is input to the model and $$u_{real}(t)$$ and $$x_{real}(t)$$ refers to the actual $$CO_2$$ emissions, the actual $$CO_2$$ levels in the atmosphere, and the actual temperature increase recorded at year $$t$$, where $$t \in [1960,2015]$$.
@@ -72,12 +73,13 @@ A comparison between the state trajectory predicted by the model with the optimi
 The goal is to find a control law for climate engineering that minimizes global warming over the coming thousand years (the years $$2000-3000$$) at the minimal cost (reducing $$CO_2$$ emissions involves a cost). We express this objective mathematically as follows:
 
 $$
-\min_{u(\cdot)} J(x(\cdot), u(\cdot)) = \min_{u(\cdot)} \left[\int_{0}^{t_f} \left(x_2(t)-\ln(u(t)) \right)dt\right] \\
-\quad\quad \text{subject to }\\
-\dot{x}(t) = f(x(t), u(t))  \quad t \in [0,t_f]\\
-t_f=100\\
-u(t) \geq 0\\
-x(0) = x_{real}(2000)
+\begin{aligned}
+& \min_{u(\cdot)} J(x(\cdot), u(\cdot)) = \min_{u(\cdot)} \left[\int_{0}^{t_f} \left(x_2(t)-\ln(u(t)) \right)dt\right] \\
+\text{subject to} \quad & \dot{x}(t) = f(x(t), u(t))  \quad t \in [0,t_f] \\
+& t_f=100 \\
+& u(t) \geq 0 \\
+& x(0) = x_{real}(2000)
+\end{aligned}
 $$
 
 where we have normalized the time interval to start from $$t=0$$ rather than $$t=2000$$.
@@ -110,19 +112,30 @@ is a convex function that is linearly increasing in the temperature $$x_2(t)$$ a
 To analyze the structural properties of the optimal control law of the control problem we apply the necessary optimality conditions of Pontryagin's principle [9].
 
 The Hamiltonian $$H(t,x(t), u(t), \lambda(t))$$ of is:
+
 $$
-  H(x(t), u(t), \lambda(t)) = f_0(x(t), u(t)) + \lambda^T(t)f(x(t), u(t))\\
-                                 = x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)
+\begin{aligned}
+H(x(t), u(t), \lambda(t)) & = f_0(x(t), u(t)) + \lambda^T(t)f(x(t), u(t)) \\
+& = x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)
+\end{aligned}
 $$
+
 where $$\lambda(t) \in \mathbb{R}^{2}$$ is the adjoint vector that adjoins the dynamics constraint with the stage cost and satisfies the adjoint equations:
+
 $$
-\dot{\lambda}_1(t) = -\frac{\partial H(x(t), u(t), \lambda(t))}{\partial x_1}\\
-\dot{\lambda}_2(t) = -\frac{\partial H(x(t), u(t), \lambda(t))}{\partial x_2}
+\begin{aligned}
+\dot{\lambda}_1(t) & = -\frac{\partial H(x(t), u(t), \lambda(t))}{\partial x_1} \\
+\dot{\lambda}_2(t) & = -\frac{\partial H(x(t), u(t), \lambda(t))}{\partial x_2}
+\end{aligned}
 $$
+
 subject to the boundary conditions:
+
 $$
-\lambda_1(t_f) = \frac{\partial \phi(x(t))}{\partial x_1} = 0\\
-\lambda_2(t_f) = \frac{\partial \phi(x(t))}{\partial x_2} = 0
+\begin{aligned}
+\lambda_1(t_f) & = \frac{\partial \phi(x(t))}{\partial x_1} = 0 \\
+\lambda_2(t_f) & = \frac{\partial \phi(x(t))}{\partial x_2} = 0
+\end{aligned}
 $$
 
 Given the adjoint vector and the Hamiltonian defined as above, Pontryagin's principle maps the optimality condition $$J(x^{*}(\cdot), u^{*}(\cdot)) \leq J(x(\cdot), u(\cdot))$$ $$\forall x(\cdot),u(\cdot)$$ in the primal space to the following condition in the dual space:
@@ -130,72 +143,103 @@ $$
 H^{*}(x^{*}(\cdot), u^{*}(\cdot), \lambda(t)) = \min_{u(\cdot)}H(x^{*}(\cdot), u(\cdot), \lambda(t)) \quad\quad \forall t \in [t_i,t_f]
 $$
 In our case, the above conditions implies that:
+
 $$
-  u^{*}(t) = \tilde{\mu}(t,x(t), u(t)) \triangleq arg\min_{u(t)}\left[x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right]\\
-           =arg\min_{u(t)}\left[\underbrace{-\ln(u(t)) + \lambda_1(t)\alpha u(t)}_{\text{convex in $u$}} \right]
+\begin{aligned}
+u^{*}(t) & = \tilde{\mu}(t,x(t), u(t)) \triangleq arg\min_{u(t)}\left[x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right] \\
+& =arg\min_{u(t)}\left[\underbrace{-\ln(u(t)) + \lambda_1(t)\alpha u(t)}_{\text{convex in $u$}} \right]
+\end{aligned}
 $$
+
 Since the expression inside the minimization is convex in $$u$$, a necessary and sufficient condition for minimality is:
-$$n
-  0 = \frac{\partial}{\partial u}\left(-\ln(u(t)) + \lambda_1(t)\alpha u(t)\right) = \lambda_1(t)\alpha - u^{-1}(t)\\
-    \implies \lambda_1(t)\alpha = u^{-1}(t)\\
-  \implies u(t) = \frac{1}{\alpha \lambda_1(t)}
+
 $$
+\begin{aligned}
+& 0 = \frac{\partial}{\partial u}\left(-\ln(u(t)) + \lambda_1(t)\alpha u(t)\right) = \lambda_1(t)\alpha - u^{-1}(t) \\
+& \implies \lambda_1(t)\alpha = u^{-1}(t) \\
+& \implies u(t) = \frac{1}{\alpha \lambda_1(t)}
+\end{aligned}
+$$
+
 The optimal controller $$u^{*}(t)$$ is thus independent of $$\lambda_2(t)$$ and of the form $$u^{*}(t) = \frac{1}{\alpha \lambda_1(t)}$$.
 
 Expanding the adjoint system with the definition of the Hamiltonian, we get:
+
 $$
-\dot{\lambda}_1(t) = -\frac{\partial }{\partial x_1}\left(x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right)\\
-                     =-\frac{\partial }{\partial x_1}\left(-\lambda_1(t)\beta x_1(t) + \lambda_1(t)\gamma x_2(t)x_1(t) - \lambda_2(t)\delta x_1(t)\right)\\
-                     = \lambda_1(t)\beta + \lambda_2(t)\delta - \lambda_1(t)\gamma x_2(t)\\
-  \dot{\lambda}_2(t) = -\frac{\partial}{\partial x_2}\left(x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right)\\
-                     =-\frac{\partial}{\partial x_2}\left(x_2(t) + \lambda_1(t)\gamma x_2(t)x_1(t) + \lambda_2(t)\delta \epsilon x_2(t)\right)\\
-                     =-1-\lambda_1(t)\gamma x_1(t) - \lambda_2(t) \delta \epsilon
+\begin{aligned}
+\dot{\lambda}_1(t) & = -\frac{\partial }{\partial x_1}\left(x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right) \\
+& =-\frac{\partial }{\partial x_1}\left(-\lambda_1(t)\beta x_1(t) + \lambda_1(t)\gamma x_2(t)x_1(t) - \lambda_2(t)\delta x_1(t)\right) \\
+& = \lambda_1(t)\beta + \lambda_2(t)\delta - \lambda_1(t)\gamma x_2(t) \\
+\dot{\lambda}_2(t) & = -\frac{\partial}{\partial x_2}\left(x_2(t)-\ln(u(t)) + \lambda_1(t)\left(\alpha u(t) - \beta x_1(t) + \gamma x_2(t)x_1(t)\right) + \lambda_2(t)\left(\delta(\epsilon x_2(t) - x_1(t))\right)\right) \\
+& =-\frac{\partial}{\partial x_2}\left(x_2(t) + \lambda_1(t)\gamma x_2(t)x_1(t) + \lambda_2(t)\delta \epsilon x_2(t)\right) \\
+& =-1-\lambda_1(t)\gamma x_1(t) - \lambda_2(t) \delta \epsilon
+\end{aligned}
 $$
+
 Hence, the adjoint system is independent of $$u^{*}(t)$$.
 
 Substituting $$u(t)=u^{*}(t)=\frac{1}{\alpha \lambda_1(t)}$$ in the state equations gives:
+
 $$
-\dot{x}_1(t) = f_1(x_1(t), x_2(t), u^{*}(t))=\alpha \frac{1}{\alpha \lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t)\\
-               =\frac{1}{\lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t)\\
-\dot{x}_2(t) = f_2(x_1(t), x_2(t))=\delta(\epsilon x_2(t) - x_1(t))
+\begin{aligned}
+\dot{x}_1(t) & = f_1(x_1(t), x_2(t), u^{*}(t))=\alpha \frac{1}{\alpha \lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t) \\
+& =\frac{1}{\lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t) \\
+\dot{x}_2(t) & = f_2(x_1(t), x_2(t))=\delta(\epsilon x_2(t) - x_1(t))
+\end{aligned}
 $$
+
 We thus have the following two-point boundary value problem that should be satisfied by any optimal trajectory $$x^{*}(\cdot)$$ (Pontryagin [9]):
 
 $$
-\dot{\lambda}_1(t)= \lambda_1(t)\beta + \lambda_2(t)\delta - \lambda_1(t)\gamma x_2(t) \quad \quad \text{subject to }\lambda_1(t_f)= 0\\
-\dot{\lambda}_2(t) = -1-\lambda_1(t)\gamma x_1(t) - \lambda_2(t) \delta \epsilon \quad \quad \text{subject to }\lambda_2(t_f)= 0 \\
-\dot{x}_1(t) =\frac{1}{\lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t) \quad \quad \text{subject to }x_1(0)= x_{1,real}(2000)\\
-\dot{x}_2(t) =\delta(\epsilon x_2(t) - x_1(t)) \quad \quad \text{subject to }x_1(0)= x_{2,real}(2000)
+\begin{aligned}
+\dot{\lambda}_1(t)& = \lambda_1(t)\beta + \lambda_2(t)\delta - \lambda_1(t)\gamma x_2(t) \quad \quad \text{subject to }\lambda_1(t_f)= 0 \\
+\dot{\lambda}_2(t) & = -1-\lambda_1(t)\gamma x_1(t) - \lambda_2(t) \delta \epsilon \quad \quad \text{subject to }\lambda_2(t_f)= 0 \\
+\dot{x}_1(t) & =\frac{1}{\lambda_1(t)} - \beta x_1(t) + \gamma x_2(t)x_1(t) \quad \quad \text{subject to }x_1(0)= x_{1,real}(2000) \\
+\dot{x}_2(t) & =\delta(\epsilon x_2(t) - x_1(t)) \quad \quad \text{subject to }x_1(0)= x_{2,real}(2000)
+\end{aligned}
 $$
+
 The system of differential equations above is non-linear and does not have an analytical solution in general. The system becomes linear if $$\gamma=0$$, however. Further, if $$\gamma=0$$, the adjoint system becomes decoupled from the state equations, allowing an analytical solution to be obtained.\newline
 
 Assume $$\gamma=0$$. Then:
+
 $$
-\dot{\lambda}_1(t)= \lambda_1(t)\beta + \lambda_2(t)\delta  \quad\quad \text{subject to }\lambda_1(t_f)= 0\\
-\dot{\lambda}_2(t) = -1 - \lambda_2(t) \delta \epsilon  \quad\quad \text{subject to }\lambda_2(t_f)= 0 \\
-\dot{x}_1(t) =\frac{1}{\lambda_1(t)} - \beta x_1(t) \quad\quad \text{subject to }x_1(0)= x_{1,real}(2000)\\
-\dot{x}_2(t) =\delta(\epsilon x_2(t) - x_1(t)) \quad\quad \text{subject to }x_1(0)= x_{2,real}(2000)
+\begin{aligned}
+\dot{\lambda}_1(t)& = \lambda_1(t)\beta + \lambda_2(t)\delta  \quad\quad \text{subject to }\lambda_1(t_f)= 0 \\
+\dot{\lambda}_2(t) & = -1 - \lambda_2(t) \delta \epsilon  \quad\quad \text{subject to }\lambda_2(t_f)= 0 \\
+\dot{x}_1(t) & =\frac{1}{\lambda_1(t)} - \beta x_1(t) \quad\quad \text{subject to }x_1(0)= x_{1,real}(2000) \\
+\dot{x}_2(t) & =\delta(\epsilon x_2(t) - x_1(t)) \quad\quad \text{subject to }x_1(0)= x_{2,real}(2000)
+\end{aligned}
 $$
+
 Since the equation for $\dot{\lambda}_2(t)$ is linear and independent of $\lambda_1(t)$ and the states, the analytical form is:
 $$
 \lambda_2(t) = e^{-\delta\epsilon (t-t_f)}\lambda_2(t_f) -\int_{t_f}^{t}e^{-\delta\epsilon (\tau-t_f)}d\tau
 $$
 Using the boundary condition $$\lambda_2(t_f)=0$$, we get:
+
 $$
-  \lambda_2(t) = e^{-\delta\epsilon (t-t_f)}\lambda_2(t_f) -\int_{t_f}^{t}e^{-\delta\epsilon (\tau-t_f)}d\tau\\
-               =\int_{t_f}^{t}-e^{-\delta\epsilon (\tau-t_f)}d\tau = \left[\frac{e^{-\delta\epsilon (\tau-t_f)}}{\delta\epsilon}\right]^{t}_{t_f}=\frac{e^{-\delta\epsilon(t-t_f)}-1}{\delta\epsilon}
+\begin{aligned}
+\lambda_2(t) & = e^{-\delta\epsilon (t-t_f)}\lambda_2(t_f) -\int_{t_f}^{t}e^{-\delta\epsilon (\tau-t_f)}d\tau \\
+& =\int_{t_f}^{t}-e^{-\delta\epsilon (\tau-t_f)}d\tau = \left[\frac{e^{-\delta\epsilon (\tau-t_f)}}{\delta\epsilon}\right]^{t}_{t_f}=\frac{e^{-\delta\epsilon(t-t_f)}-1}{\delta\epsilon}
+\end{aligned}
 $$
+
 Plugging the analytical expression for $$\lambda_2(t)$$ into the equation for $$\lambda_1(t)$$, we get:
 $$
   \dot{\lambda}_1(t)= \lambda_1(t)\beta + \frac{e^{-\delta\epsilon(t-t_f)}-1}{\delta\epsilon}\delta  \quad\quad \text{subject to }\lambda_1(t_f)= 0
 $$
 Using the boundary condition $$\lambda_1(t_f)= 0$$ we obtain:
+
 $$
-\lambda_1(t) = e^{\beta(t-t_f)}\lambda_1(t_f) + \int_{t_f}^{t}\left(e^{\beta(\tau-t_f)}\frac{e^{-\delta\epsilon(\tau-t_f)}-1}{\epsilon}\right)d\tau\\
-                    =\int_{t_f}^{t}\left(\frac{e^{\beta(\tau-t_f)-\delta\epsilon(\tau-t_f)}-e^{\beta(\tau-t_f)}}{\epsilon}\right)d\tau = \int_{t_f}^{t}\left(\frac{e^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}-e^{\beta(\tau-t_f)}}{\epsilon}\right)d\tau\\
-                    =\frac{1}{\epsilon}\left(\int_{t_f}^te^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}d\tau - \int_{t_f}^te^{\beta(\tau-t_f)}d\tau\right) = \frac{1}{\epsilon}\left(\left[\frac{e^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}}{\beta-\delta \epsilon}\right]_{t_f}^{t}-\left[\frac{e^{\beta(\tau-t_f)}}{\beta}\right]_{t_f}^{t}\right)\\
-                    =\frac{1}{\epsilon}\left(\frac{e^{t(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}-1}{\beta-\delta \epsilon}- \frac{e^{\beta(t-t_f)}-1}{\beta}\right)
+\begin{aligned}
+\lambda_1(t) & = e^{\beta(t-t_f)}\lambda_1(t_f) + \int_{t_f}^{t}\left(e^{\beta(\tau-t_f)}\frac{e^{-\delta\epsilon(\tau-t_f)}-1}{\epsilon}\right)d\tau \\
+& =\int_{t_f}^{t}\left(\frac{e^{\beta(\tau-t_f)-\delta\epsilon(\tau-t_f)}-e^{\beta(\tau-t_f)}}{\epsilon}\right)d\tau = \int_{t_f}^{t}\left(\frac{e^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}-e^{\beta(\tau-t_f)}}{\epsilon}\right)d\tau \\
+& =\frac{1}{\epsilon}\left(\int_{t_f}^te^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}d\tau - \int_{t_f}^te^{\beta(\tau-t_f)}d\tau\right) = \frac{1}{\epsilon}\left(\left[\frac{e^{\tau(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}}{\beta-\delta \epsilon}\right]_{t_f}^{t}-\left[\frac{e^{\beta(\tau-t_f)}}{\beta}\right]_{t_f}^{t}\right) \\
+& =\frac{1}{\epsilon}\left(\frac{e^{t(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}-1}{\beta-\delta \epsilon}- \frac{e^{\beta(t-t_f)}-1}{\beta}\right)
+\end{aligned}
 $$
+
 The closed form expression for the optimal control then becomes:
 $$
 u^{*}(t)=\frac{1}{\alpha \lambda_1(t)} = \left(\frac{\alpha}{\epsilon}\left(\frac{e^{t(\beta - \delta \epsilon) + t_f(\delta\epsilon - \beta)}-1}{\beta-\delta \epsilon}- \frac{e^{\beta(t-t_f)}-1}{\beta}\right)\right)^{-1}

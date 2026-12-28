@@ -50,8 +50,10 @@ a {
 #layout-content {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 950px;
   padding: 0 1.5em 1em 1.5em;
+}
+#content {
+  max-width: 908px; // text column; the footer below is allowed to be wider
 }
 
 .menu-title {
@@ -318,6 +320,7 @@ table {
 
 #footer {
   clear: both;
+  max-width: 1050px; // wide enough for the footer text to fit on one line
   margin-top: 4em;
   padding-top: 0.5em;
   border-top: 1px solid gray;
