@@ -13,6 +13,7 @@ timezone:           Europe/Stockholm # https://en.wikipedia.org/wiki/List_of_tz_
 mathjax:            true  # enables support for mathjax - set to 'false' to disable
 
 # Site Build
+future:             true # publish posts whose date is in the future
 highlighter:        rouge
 markdown:           kramdown
 kramdown:
