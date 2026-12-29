@@ -17,17 +17,17 @@ $$
 \end{aligned}
 $$
 
-where $$q_{\theta}$$ encodes the history into a latent representation, $$p_{\theta}$$ predicts the environment dynamics in latent space, and $$f_{\theta}$$ decodes the latent representation into an environment observation $$o_t$$. Typically, all three functions are implemented as neural networks. The core function is $$p_{\theta}$$, which often is implemented through a recurrent neural network, see e.g., [3].
+where $$q_{\theta}$$ encodes the history into a latent representation, $$p_{\theta}$$ predicts the environment dynamics in latent space, and $$f_{\theta}$$ decodes the latent representation into an environment observation $$o_t$$. Typically, all three functions are implemented as neural networks. The core function is $$p_{\theta}$$, which often is implemented through a recurrent neural network, see e.g., [3]. Apart from recurrent neural networks, another prominent approach is the *joint-embedding predictive architecture* (JEPA), which is a technique for self-supervised learning [4]. The idea behind JEPA is simple: the current observation and the next observation are both encoded into latent states, and the model is trained to predict the latent state of the next observation from the latent state of the current observation and the action. Hence, the model learns to predict in latent space and never has to reconstruct the observations themselves.
 
 ## Mapping between World Models in AI and Belief-Space POMDPs
 
-The world model defined above has the same structure as the belief-space formulation of a partially observable Markov decision process (POMDP); see e.g., [4]. In a POMDP, the hidden state $$s_t$$ is not available for decision-making. Instead, decisions are based on the *belief state* $$b_t$$, which is the conditional distribution of $$s_t$$ given the history $$h_t$$. The belief state is a sufficient statistic of the history. It takes values in the *belief space* $$B$$ and is updated through a recursive *belief estimator* $$F$$ as
+The world model defined above has the same structure as the belief-space formulation of a partially observable Markov decision process (POMDP); see e.g., [5]. In a POMDP, the hidden state $$s_t$$ is not available for decision-making. Instead, decisions are based on the *belief state* $$b_t$$, which is the conditional distribution of $$s_t$$ given the history $$h_t$$. The belief state is a sufficient statistic of the history. It takes values in the *belief space* $$B$$ and is updated through a recursive *belief estimator* $$F$$ as
 
 $$
 b_{t+1} = F(b_t, a_t, o_{t+1}),
 $$
 
-where the observation $$o_{t+1}$$ is distributed according to $$\hat{p}(\cdot \mid b_t, a_t)$$. As a consequence, the POMDP is equivalent to a problem with perfect state information, where the state is $$b_t$$ [4].
+where the observation $$o_{t+1}$$ is distributed according to $$\hat{p}(\cdot \mid b_t, a_t)$$. As a consequence, the POMDP is equivalent to a problem with perfect state information, where the state is $$b_t$$ [5].
 
 The principled way to define $$F$$ is via Bayes' rule. Assuming for simplicity that the state space $$S$$ is finite, we have
 
@@ -59,4 +59,6 @@ The difference lies in how the model is obtained. In a POMDP, the functions $$F$
 
 [3] D. Hafner, T. Lillicrap, J. Ba, and M. Norouzi, "[Dream to Control: Learning Behaviors by Latent Imagination](https://arxiv.org/abs/1912.01603)," International Conference on Learning Representations (ICLR), 2020.
 
-[4] K. Hammar and Y. Li, "[Recovery Control in Replicated Systems through Autonomous Multiagent Rollout](https://arxiv.org/abs/2607.11187)," arXiv:2607.11187, 2026.
+[4] Y. LeCun, "[A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf)," OpenReview, 2022.
+
+[5] K. Hammar and Y. Li, "[Recovery Control in Replicated Systems through Autonomous Multiagent Rollout](https://arxiv.org/abs/2607.11187)," arXiv:2607.11187, 2026.
