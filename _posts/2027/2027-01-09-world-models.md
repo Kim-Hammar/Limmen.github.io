@@ -19,7 +19,7 @@ $$
 
 where $$q_{\theta}$$ encodes the history into a latent representation, $$p_{\theta}$$ predicts the environment dynamics in latent space, and $$f_{\theta}$$ decodes the latent representation into an environment observation $$o_t$$. Typically, all three functions are implemented as neural networks. The core function is $$p_{\theta}$$, which often is implemented through a recurrent neural network, see e.g., [3]. Apart from recurrent neural networks, another prominent approach is the *joint-embedding predictive architecture* (JEPA), which is a technique for self-supervised learning [4]. The idea behind JEPA is simple: the current observation and the next observation are both encoded into latent states, and the model is trained to predict the latent state of the next observation from the latent state of the current observation and the action. Hence, the model learns to predict in latent space and never has to reconstruct the observations themselves.
 
-## Mapping between World Models in AI and Belief-Space POMDPs
+## Mapping between world models in AI and belief-space POMDPs
 
 The world model defined above has the same structure as the belief-space formulation of a partially observable Markov decision process (POMDP); see e.g., [5]. In a POMDP, the hidden state $$s_t$$ is not available for decision-making. Instead, decisions are based on the *belief state* $$b_t$$, which is the conditional distribution of $$s_t$$ given the history $$h_t$$. The belief state is a sufficient statistic of the history. It takes values in the *belief space* $$B$$ and is updated through a recursive *belief estimator* $$F$$ as
 
@@ -51,6 +51,24 @@ Comparing this formulation with the world model, the correspondence is direct. T
 
 The difference lies in how the model is obtained. In a POMDP, the functions $$F$$, $$\hat{p}$$, and $$\hat{f}$$ are derived from a given model of the hidden state via Bayes' rule. This makes the belief an exact sufficient statistic, but its dimension equals the number of hidden states. In a world model, the counterparts of these functions are learned from data, and the latent state is a low-dimensional, approximate sufficient statistic. In short, a world model is a learned and compressed belief-space model.
 
+## Learning world models through variational inference
+
+A common way to learn the three functions of a world model is *variational inference* [6]. In general terms, variational inference applies to a model $$p_{\theta}(x,z)$$ of observed data $$x$$ and latent variables $$z$$, where the joint distribution $$p_{\theta}(x,z)$$ is easy to evaluate, but the likelihood $$p_{\theta}(x)=\int p_{\theta}(x,z)\,dz$$ and the posterior $$p_{\theta}(z \mid x)=p_{\theta}(x,z)/p_{\theta}(x)$$ are intractable. The idea is to approximate the posterior with a tractable distribution $$q(z \mid x)$$. For any such distribution, we have
+
+$$
+\ln p_{\theta}(x) = \underbrace{\mathbb{E}_{z \sim q(\cdot \mid x)}\left[\ln \frac{p_{\theta}(x,z)}{q(z \mid x)}\right]}_{\mathcal{L}(q,\theta)} + \mathrm{KL}\big(q(\cdot \mid x)\,\Vert\,p_{\theta}(\cdot \mid x)\big).
+$$
+
+Since the KL divergence is non-negative, $$\mathcal{L}(q,\theta)$$ is a lower bound on the log-likelihood, and it involves only the tractable distributions $$p_{\theta}(x,z)$$ and $$q$$. Variational inference maximizes this bound by alternating between two updates. Maximizing over $$q$$ for a fixed $$\theta$$ minimizes the KL divergence, i.e., it moves $$q$$ towards the posterior. Maximizing over $$\theta$$ for a fixed $$q$$ fits the model to the data, with the latent variables distributed according to $$q$$. In practice, the two updates are often performed jointly through gradient ascent on $$\mathcal{L}$$.
+
+In a world model, the data $$x$$ is the sequence of observations, the latent variables $$z$$ are the latent states, the joint distribution is the product of the dynamics $$p_{\theta}(l_t \mid l_{t-1},a_{t-1})$$ and the decoder $$f_{\theta}(o_t \mid l_t)$$ over time, and $$q$$ is the encoder $$q_{\theta}(l_t \mid h_t)$$. In this case, the bound is
+
+$$
+\mathcal{L} = \sum_{t}\mathbb{E}\big[\ln f_{\theta}(o_t \mid l_t)\big] - \sum_{t}\mathbb{E}\Big[\mathrm{KL}\big(q_{\theta}(\cdot \mid h_t)\,\Vert\,p_{\theta}(\cdot \mid l_{t-1},a_{t-1})\big)\Big],
+$$
+
+where the expectations are with respect to the latent states that are sampled from the encoder; see e.g., [3]. The first term rewards latent states from which the observations can be reconstructed, and the second term keeps the encoder consistent with the dynamics.
+
 ## References
 
 [1] D. Ha and J. Schmidhuber, "[World Models](https://arxiv.org/abs/1803.10122)," arXiv:1803.10122, 2018.
@@ -62,3 +80,5 @@ The difference lies in how the model is obtained. In a POMDP, the functions $$F$
 [4] Y. LeCun, "[A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf)," OpenReview, 2022.
 
 [5] K. Hammar and Y. Li, "[Recovery Control in Replicated Systems through Autonomous Multiagent Rollout](https://arxiv.org/abs/2607.11187)," arXiv:2607.11187, 2026.
+
+[6] D. P. Kingma and M. Welling, "[Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114)," International Conference on Learning Representations (ICLR), 2014.
