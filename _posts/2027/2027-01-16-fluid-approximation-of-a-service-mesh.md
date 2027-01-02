@@ -5,19 +5,31 @@ updated: 2027-01-16 10:00
 
 A *fluid approximation* is a deterministic model of a stochastic system. In such a model, discrete quantities (e.g., the number of requests at a node) are treated as continuous quantities that evolve according to an ordinary differential equation (ODE). The approximation ignores the random fluctuations of the system and describes its average behavior. It is justified by a law of large numbers. As the scale of the system grows, the fluctuations become negligible in relation to the scale.
 
-The basic idea can be explained with a system of $$N$$ identical servers, each of which has its own queue. The natural state of this system is the number of jobs at each server, which is a vector with $$N$$ components. The number of such states grows exponentially with $$N$$, which makes the model intractable when $$N$$ is large. However, since the servers are identical, it does not matter which servers have $$k$$ jobs, only how many they are. The system can therefore be described by the vector $$x=(x_0,x_1,\ldots,x_K)$$, where $$x_k$$ is the fraction of servers with $$k$$ jobs and $$K$$ is the maximum number of jobs at a server. The size of this vector does not depend on $$N$$. Moreover, when a job arrives or is completed, a single server changes its number of jobs, which changes $$x$$ by only $$1/N$$. Hence, when $$N$$ is large, $$x$$ changes through many small steps, whose randomness averages out as in the law of large numbers. In the limit $$N \rightarrow \infty$$, $$x$$ evolves deterministically according to an ODE.
+The basic idea can be explained with a system of $$N$$ identical servers, where $$Q_n(t)$$ is the number of jobs at server $$n$$. Tracking the number of jobs at each server requires a state with $$N$$ components, which is intractable when $$N$$ is large. To simplify, we instead track the fraction $$X^N_k(t)/N$$ of servers that have $$k$$ jobs, where
 
-This limit is established by a theorem of Kurtz [1,2,3]. The theorem does not apply to every continuous-time Markov chain. It applies to the class of *density dependent* Markov chains, whose transition rates are proportional to $$N$$ and depend on the state only through the fractions. Specifically, let $$X^N(t)$$ be a continuous-time Markov chain whose state is a vector of counts (e.g., the number of servers with $$k$$ jobs for each $$k$$), which means that $$X^N(t)/N$$ is the vector of fractions. A transition of the chain changes the state from $$X$$ to $$X+\ell$$, where the vector $$\ell$$ is called a *jump*. The chain is density dependent if each jump $$\ell$$ occurs at the rate $$N\beta_{\ell}(X/N)$$, where the function $$\beta_{\ell}$$ gives the rate of the jump per server as a function of the vector of fractions. Let
+$$
+X^N_k(t) = \sum_{n=1}^{N}\mathbf{1}\{Q_n(t)=k\}, \quad k=0,1,\ldots,K,
+$$
+
+is the number of such servers and $$K$$ is the maximum number of jobs at a server. In the limit $$N \rightarrow \infty$$, these fractions evolve according to an ODE.
+
+This convergence is established by a theorem of Kurtz [1,2,3]. To state the theorem, let $$X^N(t)=(X^N_0(t),\ldots,X^N_K(t))$$ be the vector of counts. This vector is the state of the system and is assumed to be a continuous-time Markov chain. The theorem is not about the counts themselves, which grow with $$N$$, but about the fractions $$X^N(t)/N$$, which are between zero and one for all $$N$$. In the following, $$x=(x_0,\ldots,x_K)$$ denotes a value of the vector of fractions, i.e., $$x_k$$ is the fraction of servers with $$k$$ jobs.
+
+Each transition of the Markov chain adds a vector $$\ell$$ to the state, which is called the *jump* of the transition. For example, when a job arrives at a server with $$k$$ jobs, the number of servers with $$k$$ jobs decreases by one and the number of servers with $$k+1$$ jobs increases by one. Hence, the jump $$\ell$$ of this transition is $$-1$$ in component $$k$$, $$1$$ in component $$k+1$$, and $$0$$ in all other components.
+
+The theorem applies to a particular class of Markov chains, which are called *density dependent*. In such a chain, when the vector of fractions is $$x$$, each jump $$\ell$$ occurs at a rate of the form $$N\beta_{\ell}(x)$$, where $$\beta_{\ell}$$ is a given function. In other words, $$\beta_{\ell}(x)$$ is the rate of the jump divided by the number of servers, and it depends on the state only through the fractions. For example, if jobs arrive at the rate $$N\lambda$$ and each job is sent to a server that is selected at random, then a job arrives at a server with $$k$$ jobs at the rate $$N\lambda x_k$$. Hence, $$\beta_{\ell}(x)=\lambda x_k$$ for the jump $$\ell$$ above. Let
 
 $$
 F(x) = \sum_{\ell}\ell\beta_{\ell}(x)
 $$
 
-be the sum of the jumps multiplied by their rates, i.e., the mean rate of change of $$x$$. Kurtz's theorem states that if the chain is density dependent, $$F$$ is Lipschitz continuous, and $$X^N(0)/N$$ converges to $$x(0)$$, then $$X^N(t)/N$$ converges to the solution $$x(t)$$ of the ODE $$\dot{x}=F(x)$$ that starts in $$x(0)$$. Specifically, for every $$T>0$$ and $$\epsilon > 0$$,
+be the sum of the jumps multiplied by their rates, which is the mean rate at which the fractions change. Kurtz's theorem states that if $$F$$ is Lipschitz continuous and $$X^N(0)/N$$ converges to $$x(0)$$, then the vector of fractions $$X^N(t)/N$$ converges to the solution $$x(t)$$ of the ODE $$\dot{x}=F(x)$$, i.e., for every $$T>0$$ and $$\epsilon > 0$$,
 
 $$
 \lim_{N \rightarrow \infty}\mathbb{P}\left(\sup_{t \leq T}\left\lVert \frac{X^N(t)}{N}-x(t)\right\rVert > \epsilon\right) = 0.
 $$
+
+Hence, when $$N$$ is large, the number of servers with $$k$$ jobs at time $$t$$ is approximately $$Nx_k(t)$$.
 
 In this blog post I describe how the service mesh that we studied in [4] can be modeled with a fluid approximation, which I obtain by applying Kurtz's theorem to a simple queueing model. This complements the previous posts, where the same system is modeled as a [layered queueing network](/layered-queueing-network-of-a-service-mesh), as a [queueing Petri net](/petri-net-model-of-a-service-mesh), with [network calculus](/network-calculus-model-of-a-service-mesh), and as a [loss network](/loss-network-model-of-a-service-mesh).
 
