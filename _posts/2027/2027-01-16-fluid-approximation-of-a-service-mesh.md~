@@ -1,0 +1,138 @@
+---
+title: Fluid Approximation of a Service Mesh
+updated: 2027-01-16 10:00
+---
+
+A *fluid approximation* is a deterministic model of a stochastic system. In such a model, discrete quantities (e.g., the number of requests at a node) are treated as continuous quantities that evolve according to an ordinary differential equation (ODE). The approximation ignores the random fluctuations of the system and describes its average behavior. It is justified by a law of large numbers: as the scale of the system grows, the fluctuations become negligible in relation to the scale.
+
+The standard way to derive a fluid approximation is through a theorem by Kurtz [1,2,3]. Consider a sequence of continuous-time Markov chains $$X^N(t)$$ with states in $$\mathbb{Z}^d$$, where $$N$$ is a scale parameter. Suppose that the $$N$$th chain jumps from state $$k$$ to state $$k+\ell$$ at the rate $$N\beta_{\ell}(k/N)$$, where $$\ell$$ belongs to a finite set of possible jumps. Such a sequence is called *density dependent*, since the rates depend on the state only through the density $$k/N$$. Let
+
+$$
+F(x) = \sum_{\ell}\ell\beta_{\ell}(x)
+$$
+
+be the mean rate of change of the density $$x$$. Kurtz's theorem states that if $$F$$ is Lipschitz continuous and $$X^N(0)/N \rightarrow x_0$$, then for every $$T>0$$ and $$\epsilon > 0$$,
+
+$$
+\lim_{N \rightarrow \infty}\mathbb{P}\left(\sup_{t \leq T}\left\lVert \frac{X^N(t)}{N}-x(t)\right\rVert > \epsilon\right) = 0,
+$$
+
+where $$x(t)$$ is the solution of the ODE $$\dot{x}=F(x)$$ with the initial condition $$x(0)=x_0$$. In other words, the scaled Markov chain converges to the solution of an ODE, which is the fluid approximation.
+
+In this blog post I describe how the service mesh that we studied in [4] can be modeled with a fluid approximation, which I obtain by applying Kurtz's theorem to a simple queueing model. This complements the previous posts, where the same system is modeled as a [layered queueing network](/layered-queueing-network-of-a-service-mesh), as a [queueing Petri net](/petri-net-model-of-a-service-mesh), with [network calculus](/network-calculus-model-of-a-service-mesh), and as a [loss network](/loss-network-model-of-a-service-mesh).
+
+## The service mesh
+
+The system in [4] is a web application with a service mesh backend, which is implemented with Kubernetes and Istio. It provides two services to clients: an information service $$S_1$$ and a compute service $$S_2$$. A service request first arrives at a front node, which runs the web application and routes the request to the service mesh. The mesh consists of four nodes, each of which is a Kubernetes pod. Nodes 1 and 3 run the microservices $$M_1$$ (a web service) and $$M_2$$ (a CPU-intensive compute service). Nodes 2 and 4 run the microservice $$M_3$$ (a database). Service $$S_1$$ invokes $$M_1$$, which in turn invokes $$M_3$$, and service $$S_2$$ invokes $$M_2$$. Hence, a request for $$S_1$$ is processed either by nodes $$1 \rightarrow 2$$ or by nodes $$3 \rightarrow 4$$, and a request for $$S_2$$ is processed either by node 1 or by node 3.
+
+The system is described by the following variables:
+
+- the load $$L_i$$ of service $$S_i$$ (requests per second);
+- the probability $$B_i$$ that a request for service $$S_i$$ is blocked at the front node;
+- the probability $$P_i$$ that a request for service $$S_i$$ is routed to node 1 (otherwise it is routed to node 3); and
+- the CPU allocation $$C_j$$ of node $$j$$, which can be scaled for nodes 1 and 3.
+
+The performance metric of interest is the response time $$R_i$$ of service $$S_i$$.
+
+## The queueing model
+
+Figure 1 shows the queueing model that the fluid approximation is based on. It is a network of four stations, which represent the four nodes of the mesh. In the figure, $$\{c\}$$ denotes the number of cores of a node and $$[D]$$ denotes the mean service demand of a request. The model is simpler than the models in the previous posts. In particular, it does not include the front node, which is assumed to block and route requests without delay, and it does not include thread pools.
+
+![Fig. 1](/assets/blog/2027/fluid/service_mesh_fluid.png "Queueing model of the service mesh in [4]."){: .center}
+
+*Fig. 1: Queueing model of the service mesh in [4].*
+
+**Arrivals.** Requests for service $$S_i$$ arrive according to a Poisson process with rate $$L_i$$. Since each request is independently blocked with probability $$B_i$$ and routed to node 1 with probability $$P_i$$, the requests for service $$S_i$$ arrive at node $$j \in \{1,3\}$$ according to a Poisson process with the rate
+
+$$
+\lambda_{i1} = (1-B_i)P_iL_i, \quad \lambda_{i3} = (1-B_i)(1-P_i)L_i.
+$$
+
+**Nodes 1 and 3.** Let $$X_{ij}$$ be the number of requests for service $$S_i$$ at node $$j \in \{1,3\}$$. The node has $$C_j$$ cores and a request can use at most one core. If there are at most $$C_j$$ requests at the node, then each request has its own core. Otherwise, the cores are shared equally among the requests. Hence, each request is processed by
+
+$$
+g_j(X) = \min\left\{1,\frac{C_j}{X_{1j}+X_{2j}}\right\}
+$$
+
+cores. The service demand of a request for service $$S_i$$ is exponentially distributed with mean $$D_{M_i}$$ core-seconds, which means that the request is completed at the rate $$\mu_ig_j(X)$$, where $$\mu_i=1/D_{M_i}$$. When a request for service $$S_1$$ is completed at node $$j$$, it moves to the database on node $$j+1$$. When a request for service $$S_2$$ is completed, it leaves the system.
+
+**Nodes 2 and 4.** Let $$X_{1,j+1}$$ be the number of requests for service $$S_1$$ at the database node $$j+1$$, which has $$c_{j+1}$$ cores. The database calls of a request are modeled as a single visit to the node. The service demand of this visit is exponentially distributed with mean $$N_{\mathrm{db}}D_{M_3}$$ core-seconds, where $$N_{\mathrm{db}}$$ is the mean number of database calls and $$D_{M_3}$$ is the mean service demand of a call. Since $$\min\{X_{1,j+1},c_{j+1}\}$$ requests are processed at the same time, requests are completed at the rate $$\mu_3\min\{X_{1,j+1},c_{j+1}\}$$, where $$\mu_3=1/(N_{\mathrm{db}}D_{M_3})$$.
+
+**Markov chain.** Given these assumptions, the state $$X=(X_{11},X_{21},X_{12},X_{13},X_{23},X_{14})$$ is a continuous-time Markov chain. For each $$j \in \{1,3\}$$, it has the transitions
+
+$$
+\begin{aligned}
+&X \rightarrow X+e_{ij} && \text{at rate } \lambda_{ij}, \quad i \in \{1,2\},\\
+&X \rightarrow X-e_{1j}+e_{1,j+1} && \text{at rate } \mu_1X_{1j}g_j(X),\\
+&X \rightarrow X-e_{2j} && \text{at rate } \mu_2X_{2j}g_j(X),\\
+&X \rightarrow X-e_{1,j+1} && \text{at rate } \mu_3\min\{X_{1,j+1},c_{j+1}\},
+\end{aligned}
+$$
+
+where $$e_{ik}$$ is the unit vector that corresponds to the component $$X_{ik}$$ of the state. The four types of transitions are an arrival at node $$j$$, a completion of a request for service $$S_1$$ at node $$j$$, a completion of a request for service $$S_2$$ at node $$j$$, and a completion at node $$j+1$$.
+
+## The fluid approximation
+
+**Scaling.** To apply Kurtz's theorem, consider a sequence of systems, where the $$N$$th system has the arrival rates $$N\lambda_{ij}$$ and $$NC_j$$ and $$Nc_{j+1}$$ cores. This means that the load and the capacity of the system grow in proportion, which is the standard scaling of queueing systems with many servers [5]. Let $$X^N(t)$$ be the state of the $$N$$th system and let $$x=X^N/N$$. Since $$g_j$$ depends only on the ratio between the number of cores and the number of requests, each request in the $$N$$th system is processed by $$g_j(x)$$ cores. As a consequence, the transition rates of the $$N$$th system are
+
+$$
+N\lambda_{ij}, \quad N\mu_1x_{1j}g_j(x), \quad N\mu_2x_{2j}g_j(x), \quad N\mu_3\min\{x_{1,j+1},c_{j+1}\},
+$$
+
+which are of the form $$N\beta_{\ell}(x)$$. Hence, the sequence is density dependent. Moreover, the rates are Lipschitz continuous functions of $$x$$, which means that Kurtz's theorem applies.
+
+**Fluid model.** Multiplying each rate with the corresponding jump and adding the results gives the function $$F$$. Hence, as $$N \rightarrow \infty$$, the scaled state $$X^N(t)/N$$ converges to the solution of the ODE
+
+$$
+\begin{aligned}
+\dot{x}_{1j} &= \lambda_{1j}-\mu_1x_{1j}g_j(x),\\
+\dot{x}_{2j} &= \lambda_{2j}-\mu_2x_{2j}g_j(x),\\
+\dot{x}_{1,j+1} &= \mu_1x_{1j}g_j(x)-\mu_3\min\{x_{1,j+1},c_{j+1}\},
+\end{aligned}
+$$
+
+for $$j \in \{1,3\}$$. Each equation states that the rate of change of the number of requests at a node is the rate at which requests arrive minus the rate at which requests are completed. Note that the equations remain the same if the state, the arrival rates, and the numbers of cores are multiplied by $$N$$. Hence, the equations can be applied directly to the original system, in which case they are accurate if the load and the numbers of cores are large.
+
+Figure 2 illustrates the convergence for node 1, which starts with a backlog of requests. The sample path for $$N=100$$ is close to the fluid approximation, whereas the sample path for $$N=10$$ fluctuates around it. In general, the distance between the scaled state and the fluid approximation is of the order $$1/\sqrt{N}$$ [2,5].
+
+![Fig. 2](/assets/blog/2027/fluid/service_mesh_fluid_paths.png "Sample paths of the Markov chain and the fluid approximation."){: .center}
+
+*Fig. 2: The number of requests at node 1, i.e., $$(X^N_{11}(t)+X^N_{21}(t))/N$$, for two sample paths of the Markov chain and for the fluid approximation. The parameters are $$\lambda_{11}=4$$, $$\lambda_{21}=0.8$$, $$D_{M_1}=0.1$$, $$D_{M_2}=1$$, $$C_1=2$$, and $$x_{11}(0)=x_{21}(0)=4$$.*
+
+## Overload and equilibrium
+
+**Overload.** Let $$w_j=x_{1j}D_{M_1}+x_{2j}D_{M_2}$$ be the amount of work at node $$j \in \{1,3\}$$ (core-seconds) and let $$\rho_j=\lambda_{1j}D_{M_1}+\lambda_{2j}D_{M_2}$$ be the rate at which work arrives at the node (core-seconds per second). It follows from the fluid model that
+
+$$
+\dot{w}_j = \rho_j-\min\{x_{1j}+x_{2j},C_j\},
+$$
+
+i.e., work arrives at the rate $$\rho_j$$ and is completed at a rate that equals the number of busy cores. When the node has more requests than cores, all cores are busy and $$\dot{w}_j=\rho_j-C_j$$. Hence, if $$\rho_j>C_j$$, then the node is overloaded and the backlog of work grows at the constant rate $$\rho_j-C_j$$. If $$\rho_j<C_j$$, then a backlog is instead drained at the rate $$C_j-\rho_j$$ until the number of requests drops below the number of cores. This is the same condition as in the network calculus model, where $$\rho_j$$ is the rate of the arrival curve of node $$j$$ and $$C_j$$ is the rate of its service curve.
+
+**Equilibrium.** An equilibrium of the fluid model is a state where the derivatives are zero. If $$\rho_j<C_j$$, then nodes 1 and 3 have the unique equilibrium
+
+$$
+x^{*}_{ij} = \lambda_{ij}D_{M_i}, \quad i \in \{1,2\}, \quad j \in \{1,3\}.
+$$
+
+In this equilibrium, the number of requests at node $$j$$ is $$\rho_j$$, which is less than the number of cores. Similarly, if $$\lambda_{1j}N_{\mathrm{db}}D_{M_3}<c_{j+1}$$, then the database node $$j+1$$ has the unique equilibrium $$x^{*}_{1,j+1}=\lambda_{1j}N_{\mathrm{db}}D_{M_3}$$.
+
+**Response times.** By Little's law, the mean time that a request spends at a node in equilibrium is the number of requests at the node divided by the arrival rate. Hence, the response times in equilibrium are
+
+$$
+R_1 = D_{M_1}+N_{\mathrm{db}}D_{M_3}, \quad R_2 = D_{M_2},
+$$
+
+i.e., the response time of a request equals its service demand. The reason is that the fluid approximation ignores the random fluctuations that cause queueing in a system that is not overloaded. In the fluid model, delays occur only when a node has more requests than cores, in which case each request at node $$j \in \{1,3\}$$ is slowed down by the factor $$(x_{1j}+x_{2j})/C_j$$. Hence, whereas the models in the previous posts describe the system in steady state, the fluid approximation describes how the system evolves over time, e.g., how fast a backlog builds up during overload and how fast it is drained after the CPU allocation $$C_j$$ is increased.
+
+## References
+
+[1] T. G. Kurtz, "Solutions of Ordinary Differential Equations as Limits of Pure Jump Markov Processes," Journal of Applied Probability, vol. 7, no. 1, pp. 49–58, 1970.
+
+[2] T. G. Kurtz, "Limit Theorems for Sequences of Jump Markov Processes Approximating Ordinary Differential Processes," Journal of Applied Probability, vol. 8, no. 2, pp. 344–356, 1971.
+
+[3] S. N. Ethier and T. G. Kurtz, "Markov Processes: Characterization and Convergence," Wiley, 1986.
+
+[4] K. Hammar and R. Stadler, "[Online Identification of IT Systems through Active Causal Learning](https://ieeexplore.ieee.org/document/11703783)," IEEE Transactions on Network and Service Management, 2026.
+
+[5] A. Mandelbaum, W. A. Massey, and M. I. Reiman, "Strong Approximations for Markovian Service Networks," Queueing Systems, vol. 30, pp. 149–201, 1998.
