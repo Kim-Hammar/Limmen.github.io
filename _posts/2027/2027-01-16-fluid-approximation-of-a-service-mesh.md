@@ -5,13 +5,19 @@ updated: 2027-01-16 10:00
 
 A *fluid approximation* is a deterministic model of a stochastic system. In such a model, discrete quantities (e.g., the number of requests at a node) are treated as continuous quantities that evolve according to an ordinary differential equation (ODE). The approximation ignores the random fluctuations of the system and describes its average behavior. It is justified by a law of large numbers. As the scale of the system grows, the fluctuations become negligible in relation to the scale.
 
-The standard way to derive a fluid approximation is through a theorem by Kurtz [1,2,3]. Consider a sequence of continuous-time Markov chains $$X^1(t),X^2(t),\ldots$$, whose states are vectors of counts. The index $$N$$ is a parameter that determines the magnitude of the state. Specifically, the counts of the $$N$$th chain are of the order $$N$$, which means that the scaled state $$X^N(t)/N$$ is of the order one for all $$N$$. For example, in a queueing system, the state is the number of requests at each node, and the $$N$$th chain has $$N$$ times as many servers and $$N$$ times as many arrivals per second as the first chain. As a consequence, it has approximately $$N$$ times as many requests. Suppose that the $$N$$th chain jumps from state $$X$$ to state $$X+\ell$$ at the rate $$N\beta_{\ell}(X/N)$$, i.e., the rates are proportional to $$N$$ and depend on the state only through the scaled state $$X/N$$. Kurtz's theorem states that if the function
+The approximation is derived through a scaling argument. Consider a stochastic model of a system whose state is a vector of counts. The model is extended to a sequence of models $$X^1(t),X^2(t),\ldots$$, where the parameter $$N$$ multiplies the size of the system, i.e., the counts of the $$N$$th model are approximately $$N$$ times as large as the counts of the first model. For example, in a queueing system, the state is the number of requests at each node, and the $$N$$th model has $$N$$ times as many servers and $$N$$ times as many arrivals per second as the first model. As a consequence, it has approximately $$N$$ times as many requests.
+
+Since the state $$X^N(t)$$ grows with $$N$$, it has no limit as $$N \rightarrow \infty$$. To obtain a limit, the state is divided by $$N$$. The resulting scaled state $$X^N(t)/N$$ measures the state in relation to the size of the system (e.g., the number of requests in relation to the number of servers) and does not grow with $$N$$. The division also removes the randomness, in the same way as the average in the law of large numbers. A sum of $$N$$ independent random variables grows with $$N$$, but its random fluctuations grow more slowly than the sum. Hence, when the sum is divided by $$N$$, the fluctuations shrink to zero and the result converges to a constant. Similarly, the fluctuations of the state $$X^N(t)$$ grow more slowly than the state itself, which means that the fluctuations of the scaled state shrink to zero as $$N \rightarrow \infty$$. In this limit, the scaled state is deterministic and is given by the solution $$x(t)$$ of an ODE. The fluid approximation of the $$N$$th model is then $$X^N(t) \approx Nx(t)$$.
+
+This argument is made precise by a theorem of Kurtz [1,2,3]. Suppose that each model is a continuous-time Markov chain. A transition of the chain changes the state from $$X$$ to $$X+\ell$$, where the vector $$\ell$$ is called the *jump* of the transition. Suppose further that the $$N$$th chain makes the jump $$\ell$$ at the rate $$N\beta_{\ell}(X/N)$$, where $$\beta_{\ell}$$ is a given function for each jump $$\ell$$. This function takes the scaled state as input and returns the rate of the jump in the first model, and the rate in the $$N$$th model is $$N$$ times as large. For example, consider a queue where the $$N$$th model has the arrival rate $$N\lambda$$ and $$Nc$$ servers, each of which has the service rate $$\mu$$. An arrival is the jump $$\ell=1$$, which has the rate $$N\lambda$$, i.e., $$\beta_{1}(x)=\lambda$$. A departure is the jump $$\ell=-1$$, which has the rate $$\mu\min\{X,Nc\}=N\mu\min\{X/N,c\}$$, i.e., $$\beta_{-1}(x)=\mu\min\{x,c\}$$.
+
+Let
 
 $$
 F(x) = \sum_{\ell}\ell\beta_{\ell}(x)
 $$
 
-is Lipschitz continuous and $$X^N(0)/N \rightarrow x_0$$, then the scaled state $$X^N(t)/N$$ converges to the solution $$x(t)$$ of the ODE $$\dot{x}=F(x)$$ with $$x(0)=x_0$$. Specifically, for every $$T>0$$ and $$\epsilon > 0$$,
+be the sum of the jumps multiplied by their rates, i.e., the mean rate of change of the scaled state. Kurtz's theorem states that if $$F$$ is Lipschitz continuous and $$X^N(0)/N \rightarrow x_0$$, then the scaled state $$X^N(t)/N$$ converges to the solution $$x(t)$$ of the ODE $$\dot{x}=F(x)$$ with $$x(0)=x_0$$. Specifically, for every $$T>0$$ and $$\epsilon > 0$$,
 
 $$
 \lim_{N \rightarrow \infty}\mathbb{P}\left(\sup_{t \leq T}\left\lVert \frac{X^N(t)}{N}-x(t)\right\rVert > \epsilon\right) = 0.
@@ -89,7 +95,7 @@ $$
 
 for $$j \in \{1,3\}$$. Each equation states that the number of requests changes at the rate of arrivals minus the rate of completions. The equations keep their form if the state, the arrival rates, and the numbers of cores are multiplied by $$N$$. Hence, they can be applied directly to the original system, in which case they are accurate if the load and the numbers of cores are large.
 
-Figure 2 illustrates the convergence for node 1, which starts with a backlog of requests. The distance between the scaled state and the fluid approximation is of the order $$1/\sqrt{N}$$ [2,5].
+Figure 2 illustrates the convergence for node 1, which starts with a backlog of requests. The distance between the scaled state and the fluid approximation decreases in proportion to $$1/\sqrt{N}$$ [2,5].
 
 ![Fig. 2](/assets/blog/2027/fluid/service_mesh_fluid_paths.png "Sample paths of the Markov chain and the fluid approximation."){: .center}
 
