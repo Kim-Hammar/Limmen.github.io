@@ -11,7 +11,7 @@ $$
 X^N_k(t) = \sum_{n=1}^{N}\mathbf{1}\{Q_n(t)=k\}, \quad k=0,1,\ldots,K,
 $$
 
-is the number of such servers and $$K$$ is the maximum number of jobs at a server. In the limit $$N \rightarrow \infty$$, these fractions evolve according to an ODE.
+is the number of such servers and $$K$$ is the maximum number of jobs at a server. These fractions describe how the jobs are distributed over the servers. Hence, they describe the state of the population of servers as a whole, without reference to individual servers. Quantities of interest can be computed from the fractions. For example, the average number of jobs per server is $$\sum_{k}kX^N_k(t)/N$$. In the limit $$N \rightarrow \infty$$, the fractions evolve according to an ODE.
 
 This convergence is established by a theorem of Kurtz [1,2,3]. To state the theorem, let $$X^N(t)=(X^N_0(t),\ldots,X^N_K(t))$$ be the vector of counts. This vector is the state of the system and is assumed to be a continuous-time Markov chain. The theorem is not about the counts themselves, which grow with $$N$$, but about the fractions $$X^N(t)/N$$, which are between zero and one for all $$N$$. In the following, $$x=(x_0,\ldots,x_K)$$ denotes a value of the vector of fractions, i.e., $$x_k$$ is the fraction of servers with $$k$$ jobs.
 
